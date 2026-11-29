@@ -8,9 +8,21 @@ import { getCurrentUser, getSupabaseServerClient } from "@/lib/supabase/server";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
 import { accentHex } from "@/lib/accent";
 import { buildThemeCss, themeFromMain, lightIdFromMain } from "@/lib/appearance";
-import { isPowerUserEmail } from "@/lib/constants";
+import { isPowerUserEmail, SIGN_IN_URL } from "@/lib/constants";
 import ThemeProvider from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
+import RetirementBanner from "@/components/retirement/RetirementBanner";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+    BANNER_HIDDEN_COOKIE,
+    CLOSED_PATH,
+    closingDateLabel,
+    closingTimeLabel,
+    isMarketsClosed,
+    marketsNow,
+    showRetirementBanner,
+} from "@/lib/retirement";
 
 // Auth is handled by the main Feedcast app (SSO). The site is PUBLIC so it can
 // be indexed for SEO — anonymous visitors see all content with default theming.
@@ -74,6 +86,13 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     const mode = themeFromMain(prefs.theme);
     const powerUser = sessionUser ? isPowerUserEmail(sessionUser.email) : false;
 
+    // Markets retirement (lib/retirement.ts). middleware.ts already sends
+    // non-owners to the closed page after closure; this is the backstop.
+    const now = marketsNow();
+    if (isMarketsClosed(now) && !powerUser) redirect(CLOSED_PATH);
+    const showBanner =
+        showRetirementBanner(now) && !(await cookies()).get(BANNER_HIDDEN_COOKIE);
+
     // Injected as a :root override (rather than inline on <main>) so portaled
     // UI — dropdowns, dialogs, the command palette — gets the same theme and
     // accent as the page content. Dark/light/auto each set the full gray scale
@@ -100,6 +119,14 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
                         <SideNav initialStocks={initialStocks} isPowerUser={powerUser} />
                         <div className="min-w-0 flex-1">
                             <div className="mx-auto w-full max-w-[1400px] py-8 md:py-10">
+                                {showBanner && (
+                                    <RetirementBanner
+                                        dateLabel={closingDateLabel()}
+                                        timeLabel={closingTimeLabel()}
+                                        signedIn={!!sessionUser}
+                                        signInUrl={SIGN_IN_URL}
+                                    />
+                                )}
                                 <AuthProvider isAuthed={!!sessionUser}>
                                     {children}
                                 </AuthProvider>
