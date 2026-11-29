@@ -33,3 +33,13 @@ main [class*="rounded-xl"][class*="bg-gray-900/"] { … }
 `main` = production (markets.feedcast.news). Push → GitHub Actions →
 Cloudflare Workers (OpenNext). The engine deploys separately with
 `wrangler deploy` from `markets-engine/`.
+
+## Retirement (public closure)
+
+`lib/retirement.ts` holds `MARKETS_CLOSES_AT` — the one line to change the
+date. Until then every (root) page shows `RetirementBanner`; after it, root
+`middleware.ts` (edge — deliberately not `proxy.ts`, whose Node runtime is
+experimental on OpenNext) serves `/closed` to everyone but the power user and
+410s their APIs / server actions. Cron, health and `/api/export` (member's own
+rows via the session client, 30-day grace) stay reachable. Check the
+post-closure app locally with `MARKETS_FAKE_NOW=<ISO date> npm start`.
