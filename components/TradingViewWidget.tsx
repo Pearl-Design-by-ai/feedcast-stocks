@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useChartTheme } from '@/components/ThemeProvider';
+import { PAPER } from "@/lib/paper";
 
 interface TradingViewWidgetProps {
     title?: string;
@@ -52,36 +53,49 @@ const TradingViewWidget = ({ title, scriptUrl, config, height = 600, className, 
     // already read `theme`.
     widgetConfig.colorTheme = tvTheme;
     if ('theme' in widgetConfig) widgetConfig.theme = tvTheme;
-    // The `theme` flag styles the chrome but not the chart pane, which configs
-    // hardcode to a dark backgroundColor/gridColor. Repaint those light too so
-    // the chart interior isn't black on a light page. (Dark keeps the config.)
-    if (tvTheme === 'light') {
-        if ('backgroundColor' in widgetConfig) widgetConfig.backgroundColor = '#ffffff';
-        if ('gridColor' in widgetConfig) widgetConfig.gridColor = '#E5E7EB';
-        // Transparent widgets (e.g. the Top Stories timeline, the Technical
-        // Analysis gauge) paint nothing of their own, so on a light page they
-        // keep rendering their default dark fill. Force opacity ON with a real
-        // boolean false and give them an explicit white background. NB: some of
-        // our configs set isTransparent as the STRING 'true' — the embeds test
-        // `if (isTransparent)`, and the non-empty string 'false' is truthy, so
-        // it must be a boolean here or the widget stays transparent (and dark).
-        if ('isTransparent' in widgetConfig) {
-            widgetConfig.isTransparent = false;
-            if (!('backgroundColor' in widgetConfig)) widgetConfig.backgroundColor = '#ffffff';
-        }
-        // For the Advanced Chart family (candle / baseline / studies — they carry
-        // a `theme` key), the top-level backgroundColor doesn't reliably repaint
-        // the candle pane itself, so it can stay black on a light page. The
-        // authoritative control is paneProperties.background via `overrides`;
-        // force it solid white so the chart interior actually goes light.
-        if ('theme' in widgetConfig) {
-            const existing = (typeof widgetConfig.overrides === 'object' && widgetConfig.overrides) || {};
-            widgetConfig.overrides = {
-                ...existing,
-                'paneProperties.background': '#ffffff',
-                'paneProperties.backgroundType': 'solid',
-            };
-        }
+    // Paper design (lib/paper.ts): the chart pane prints on the edition's
+    // paper — day Lavender, night paper — with hairline grids, ink / muted
+    // scale text and red / green candles only (meaning). The `theme` flag
+    // styles the chrome but not the pane, which configs hardcode dark, so
+    // repaint backgroundColor / gridColor.
+    const paper = PAPER[tvTheme === 'light' ? 'day' : 'night'];
+    if ('backgroundColor' in widgetConfig) widgetConfig.backgroundColor = paper.paper;
+    if ('gridColor' in widgetConfig) widgetConfig.gridColor = paper.hairSoft;
+    // Transparent embeds let the edition's paper show through (the frame's
+    // color-scheme is pinned in app/paper.css so the browser adds no backdrop).
+    // A real boolean: some configs carry the STRING 'true'.
+    if ('isTransparent' in widgetConfig) widgetConfig.isTransparent = true;
+    // Advanced Chart family (candle / baseline / studies — they carry a
+    // `theme` key): the top-level backgroundColor doesn't reliably repaint the
+    // pane, so set it through `overrides`, with the paper's grid, text and
+    // up / down colours.
+    if ('theme' in widgetConfig) {
+        const existing = (typeof widgetConfig.overrides === 'object' && widgetConfig.overrides) || {};
+        widgetConfig.overrides = {
+            ...existing,
+            'paneProperties.background': paper.paper,
+            'paneProperties.backgroundType': 'solid',
+            'paneProperties.vertGridProperties.color': paper.hairSoft,
+            'paneProperties.horzGridProperties.color': paper.hairSoft,
+            'scalesProperties.textColor': paper.muted,
+            'scalesProperties.lineColor': paper.hair,
+            'mainSeriesProperties.candleStyle.upColor': paper.up,
+            'mainSeriesProperties.candleStyle.downColor': paper.down,
+            'mainSeriesProperties.candleStyle.borderUpColor': paper.up,
+            'mainSeriesProperties.candleStyle.borderDownColor': paper.down,
+            'mainSeriesProperties.candleStyle.wickUpColor': paper.up,
+            'mainSeriesProperties.candleStyle.wickDownColor': paper.down,
+            'mainSeriesProperties.lineStyle.color': paper.ink,
+            'mainSeriesProperties.areaStyle.color1': paper.paper2,
+            'mainSeriesProperties.areaStyle.color2': paper.paper,
+            'mainSeriesProperties.areaStyle.linecolor': paper.ink,
+            'mainSeriesProperties.baselineStyle.topLineColor': paper.up,
+            'mainSeriesProperties.baselineStyle.bottomLineColor': paper.down,
+            'mainSeriesProperties.baselineStyle.topFillColor1': 'rgba(0,0,0,0)',
+            'mainSeriesProperties.baselineStyle.topFillColor2': 'rgba(0,0,0,0)',
+            'mainSeriesProperties.baselineStyle.bottomFillColor1': 'rgba(0,0,0,0)',
+            'mainSeriesProperties.baselineStyle.bottomFillColor2': 'rgba(0,0,0,0)',
+        };
     }
 
     const containerRef = useTradingViewWidget(scriptUrl, widgetConfig, currentHeight);

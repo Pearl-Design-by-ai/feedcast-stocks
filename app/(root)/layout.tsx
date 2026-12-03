@@ -6,8 +6,8 @@ import DisclaimerFooter from "@/components/DisclaimerFooter";
 import SideNav from "@/components/SideNav";
 import { getCurrentUser, getSupabaseServerClient } from "@/lib/supabase/server";
 import { searchStocks } from "@/lib/actions/finnhub.actions";
-import { accentHex } from "@/lib/accent";
-import { buildThemeCss, themeFromMain, lightIdFromMain } from "@/lib/appearance";
+import { themeFromMain } from "@/lib/appearance";
+import { paperThemeCss } from "@/lib/paper";
 import { isPowerUserEmail, SIGN_IN_URL } from "@/lib/constants";
 import ThemeProvider from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -82,7 +82,6 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
         searchStocks(),
     ]);
 
-    const brand = accentHex(prefs.accentColor);
     const mode = themeFromMain(prefs.theme);
     const powerUser = sessionUser ? isPowerUserEmail(sessionUser.email) : false;
 
@@ -93,12 +92,13 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     const showBanner =
         showRetirementBanner(now) && !(await cookies()).get(BANNER_HIDDEN_COOKIE);
 
-    // Injected as a :root override (rather than inline on <main>) so portaled
-    // UI — dropdowns, dialogs, the command palette — gets the same theme and
-    // accent as the page content. Dark/light/auto each set the full gray scale
-    // (auto via a prefers-color-scheme media query). The /appearance page
-    // mirrors these onto document.documentElement for its instant live preview.
-    const themeCss = buildThemeCss(mode, prefs.darkBackground, lightIdFromMain(prefs.lightBackground), brand);
+    // The paper design (lib/paper.ts + app/paper.css), injected as a :root
+    // override (rather than inline on <main>) so portaled UI — dropdowns,
+    // dialogs, the command palette — gets the same edition. The member's
+    // shared `theme` picks the edition: light = day, dark = night, auto =
+    // follow the device (prefers-color-scheme, no JS/flash). Denim is the only
+    // accent, so the shared tone / accent picks no longer apply here.
+    const themeCss = paperThemeCss(mode);
 
     return (
         <main className="min-h-screen text-gray-400">

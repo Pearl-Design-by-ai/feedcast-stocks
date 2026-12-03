@@ -175,8 +175,8 @@ export function SideNav({ initialStocks, isPowerUser = false }: { initialStocks:
       </div>
 
       <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain pb-4 scrollbar-hide rounded-xl border border-gray-700 bg-gray-800 ring-1 ring-gray-700/50">
-        {/* Accent hairline — tinted by the member's accent via --brand. */}
-        <div className="h-[2px] bg-gradient-to-r from-teal-400/0 via-teal-400/70 to-teal-400/0" />
+        {/* Head rule — a broadsheet double rule in ink. */}
+        <div className="paper-rule-double" aria-hidden />
 
         {/* Hamburger / collapse toggle — anchored top so it never shifts. */}
         <button

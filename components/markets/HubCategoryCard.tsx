@@ -37,7 +37,7 @@ export default function HubCategoryCard({
                     style={{
                         backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
                         backgroundSize: '16px 16px',
-                        color: 'rgba(255,255,255,0.12)',
+                        color: 'color-mix(in oklab, var(--paper-ink) 12%, transparent)',
                     }}
                 />
                 <div className={cn('absolute inset-0 p-3 transition-transform duration-300 group-hover:scale-[1.04]', accent.text)}>

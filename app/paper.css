@@ -1,0 +1,250 @@
+/*
+ * FeedCast "paper" design for Markets — port of the main site's broadsheet
+ * (feedcast.news web/app/paper.css). Colours come from lib/paper.ts (injected
+ * as :root vars by the (root) layout and the closed page — day = Lavender
+ * paper, night = the night edition); this file adds the type, the rules and
+ * the few fills the token map can't express. Everything is scoped to
+ * html[data-paper] (set in app/layout.tsx).
+ *
+ * Grammar: paper, ink, hairlines; Denim the only accent; red / green only for
+ * up / down; no gradients, glow, blur or shadows; 2 px corners at most.
+ * Bodoni Moda = page titles, wordmark, dateline. Source Serif 4 = headings,
+ * big figures, prose. Libre Franklin = labels, tables, chrome, with tabular
+ * lining numerals.
+ *
+ * The gray-600/700/800 vars are HAIRLINES in the paper (they are mostly
+ * borders), so the bg-gray-600/700/800 and text-gray-600 utilities are
+ * re-pointed below to paper fills / an AA ink. Unlayered rules: they beat
+ * Tailwind's layered utilities.
+ */
+
+html[data-paper] {
+  --paper-sans: var(--font-paper-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --paper-text: var(--font-paper-text), Georgia, 'Times New Roman', serif;
+  --paper-display: var(--font-paper-dash), var(--font-paper-display), Didot, 'Bodoni 72', Georgia, serif;
+  /* The app's own font vars follow, so font-sans / font-mono utilities print in the paper faces. */
+  --font-sans: var(--paper-sans);
+  --font-mono: var(--paper-sans);
+  --font-display: var(--paper-text);
+}
+
+/* ── Paper, grain and base type ─────────────────────────────────────────── */
+html[data-paper] body {
+  font-family: var(--paper-sans);
+  font-feature-settings: 'lnum';
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  text-rendering: optimizeLegibility;
+  /* One 180 px turbulence tile (the main site's grain), under everything. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+@media print {
+  html[data-paper] body { background-image: none; }
+}
+
+/* Page titles: Bodoni Moda at a held optical size (opsz 96 hairlines are too fine on screens). */
+html[data-paper] h1 {
+  font-family: var(--paper-display);
+  font-weight: 600;
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 30;
+  letter-spacing: -0.005em;
+  color: var(--paper-ink);
+}
+/* Section / card headings: Source Serif 4, semibold, ink. */
+html[data-paper] :is(h2, h3, h4) {
+  font-family: var(--paper-text);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  letter-spacing: -0.003em;
+}
+/* Small-caps labels (uppercase micro headings) stay in the sans, tracked out. */
+html[data-paper] :is(h2, h3, h4).uppercase,
+html[data-paper] :is(h2, h3, h4):is(.text-xs, .text-\[11px\], .text-\[10px\]) {
+  font-family: var(--paper-sans);
+  font-weight: 700;
+}
+html[data-paper] .uppercase { letter-spacing: 0.1em; }
+/* Prose reads in the text serif. */
+html[data-paper] main :is(p.leading-relaxed, .prose p, article p) { font-family: var(--paper-text); }
+
+/* Numbers: Libre Franklin lining tabular figures in tables and labels… */
+html[data-paper] .tabular-nums,
+html[data-paper] :is(table, td, th) {
+  font-family: var(--paper-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+/* …and big figures (prices, scores) in Source Serif 4. */
+html[data-paper] .tabular-nums:is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl),
+html[data-paper] :is(.text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl) > .tabular-nums {
+  font-family: var(--paper-text);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+/* ── Chrome ─────────────────────────────────────────────────────────────── */
+/* Masthead: paper, ink rule beneath (a double rule, as the broadsheet). */
+html[data-paper] header.header {
+  background-color: var(--paper) !important;
+  border-bottom: 3px double var(--paper-ink);
+}
+html[data-paper] .brand-wordmark {
+  font-family: var(--paper-display);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 30;
+  letter-spacing: 0.01em;
+  color: var(--paper-ink);
+}
+html[data-paper] .paper-dateline {
+  font-family: var(--paper-display);
+  font-variation-settings: 'opsz' 14;
+  font-style: normal;
+  color: var(--paper-muted);
+}
+html[data-paper] .paper-rule-double {
+  height: 5px;
+  border-top: 1px solid var(--paper-ink);
+  border-bottom: 1px solid var(--paper-ink);
+}
+
+/* Primary buttons: Denim with its AA on-colour, whatever the markup's text class. */
+html[data-paper] :is(.bg-teal-400, .bg-teal-500, .bg-teal-600, .hover\:bg-teal-400:hover, .hover\:bg-teal-500:hover),
+html[data-paper] :is(.bg-teal-400, .bg-teal-500, .bg-teal-600) :not(svg *) {
+  color: var(--on-brand) !important;
+}
+/* Gold-era gradient buttons become flat Denim. */
+html[data-paper] .yellow-btn {
+  background: var(--brand) !important;
+  color: var(--on-brand) !important;
+  box-shadow: none !important;
+}
+
+/* ── No gradients, glow, blur or shadows ───────────────────────────────── */
+html[data-paper] :is([class*="bg-gradient-"], [class*="bg-linear-"], [class*="bg-radial"], [class*="bg-conic"]) {
+  background-image: none !important;
+}
+/* Gradient text (transparent fill over a gradient) prints in ink instead. */
+html[data-paper] :is(.bg-clip-text, [class*="bg-clip-text"]) {
+  color: var(--paper-ink) !important;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-paper] :is([class*="shadow"], [class*="drop-shadow"]) { box-shadow: none !important; --tw-shadow: 0 0 #0000; }
+html[data-paper] [class*="drop-shadow"] { filter: none !important; }
+html[data-paper] :is([class*="backdrop-blur"]) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Decorative glow blobs (absolute, blurred) are dropped outright. */
+html[data-paper] :is(.blur, .blur-sm, .blur-md, .blur-lg, .blur-xl, .blur-2xl, .blur-3xl, [class*="blur-["]) { display: none !important; }
+html[data-paper] :is(.fc-aura, .fc-shimmer) { background-image: none !important; }
+html[data-paper] .fc-aura { display: none; }
+html[data-paper] :is([class*="ring-"]):not(:focus-visible) { --tw-ring-color: var(--paper-hair); }
+
+/* ── Boxes → hairline frames, 2 px corners ──────────────────────────────── */
+html[data-paper] :is(.rounded, .rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-t-"], [class*="rounded-b-"]) {
+  border-radius: 2px;
+}
+/* Cards (the shared rounded-xl + bg-gray-900/… grammar) sit open on the paper. */
+html[data-paper] main :is([class*="rounded-xl"], [class*="rounded-2xl"])[class*="bg-gray-900/"] {
+  background-color: transparent !important;
+}
+/* Card-shaped links: no lift, an ink frame on hover. */
+@media (hover: hover) {
+  html[data-paper] main a[class*="rounded-xl"]:hover,
+  html[data-paper] main a[class*="rounded-lg"][class*="border"]:hover {
+    border-color: var(--paper-ink) !important;
+    transform: none;
+    box-shadow: none;
+  }
+}
+/* Tick flash: a quiet tint, no glow. */
+html[data-paper] :is(.fc-tick-up, .fc-tick-down) { border-radius: 0; }
+
+/* Links in running text: Denim, underlined on hover. */
+html[data-paper] main p a:not([class*="bg-"]) { text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+
+/* ── Tables ─────────────────────────────────────────────────────────────── */
+html[data-paper] :is(th, thead td) {
+  font-family: var(--paper-sans);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--paper-muted);
+}
+html[data-paper] thead { border-bottom: 1px solid var(--paper-ink); }
+/* Wide tables scroll inside their own box, never the page. */
+html[data-paper] main :is(.overflow-x-auto, [class*="overflow-x-auto"]) { max-width: 100%; overscroll-behavior-x: contain; }
+
+/* ── globals.css component classes built on bg-gray-700/800 ─────────────── */
+html[data-paper] :is(.search-dialog, .search-field, .search-list, .search-input, .alert-dialog, .alert-list,
+  .news-item, .watchlist-table, .select-trigger, .country-select-trigger, .country-select-input,
+  .country-select-empty, .country-select-item, .auth-right-section) {
+  background-color: var(--paper) !important;
+}
+html[data-paper] :is(.alert-item, .search-count, .table-header-row) { background-color: var(--paper-2) !important; }
+html[data-paper] :is(.search-item[data-selected="true"], .country-select-item:hover) { background-color: var(--paper-3) !important; }
+
+/* ── TradingView embeds: the paper behind the iframe, a hairline frame ─── */
+html[data-paper] :is(.tradingview-widget-container, .tradingview-widget-container__widget, .tv-embed-widget-wrapper__body,
+  .tv-embed-widget-wrapper .tv-embed-widget-wrapper__body, .tradingview-widget-container iframe,
+  .widget-stock-heatmap-container .screenerMapWrapper-BBVfGP0b, .canvasContainer-tyaAU8aH) {
+  background: var(--paper) !important;
+  background-color: var(--paper) !important;
+}
+html[data-paper] .tradingview-widget-container { border-radius: 2px !important; }
+/* The night edition sets color-scheme: dark on the page; a cross-origin iframe
+   whose own document is light then gets an opaque white backdrop. Pinning the
+   frame to the embed's scheme keeps transparent embeds transparent. */
+html[data-paper] .tradingview-widget-container iframe { color-scheme: light; }
+html[data-paper] .custom-chart.tradingview-widget-container iframe { border: 1px solid var(--paper-hair); border-radius: 2px !important; }
+html[data-paper] .tradingview-widget-copyright,
+html[data-paper] .tradingview-widget-copyright a { color: var(--paper-muted); }
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+html[data-paper] .scrollbar-hide-default:hover { scrollbar-color: var(--paper-hair) transparent; }
+html[data-paper] .scrollbar-hide-default:hover::-webkit-scrollbar-thumb { background-color: var(--paper-hair); }
+
+/* ── Generated: bg-gray-600/700/800 → paper fills, text-gray-600 → AA ink ─ */
+html[data-paper] .bg-gray-600 {
+  background-color: var(--paper-4) !important;
+}
+html[data-paper] .bg-gray-700,
+html[data-paper] .bg-gray-700\/50,
+html[data-paper] .bg-gray-700\/60,
+html[data-paper] .bg-gray-700\/70 {
+  background-color: var(--paper-3) !important;
+}
+html[data-paper] .bg-gray-800,
+html[data-paper] .bg-gray-800\/40,
+html[data-paper] .bg-gray-800\/50,
+html[data-paper] .bg-gray-800\/60,
+html[data-paper] .bg-gray-800\/70 {
+  background-color: var(--paper-2) !important;
+}
+html[data-paper] .text-gray-600 {
+  color: var(--paper-faint) !important;
+}
+html[data-paper] .disabled\:bg-gray-700:disabled,
+html[data-paper] .focus\:bg-gray-700:focus,
+html[data-paper] .hover\:bg-gray-700:hover,
+html[data-paper] .hover\:bg-gray-700\/60:hover,
+html[data-paper] .hover\:bg-gray-700\/70:hover {
+  background-color: var(--paper-3) !important;
+}
+html[data-paper] .hover\:bg-gray-800:hover,
+html[data-paper] .hover\:bg-gray-800\/30:hover,
+html[data-paper] .hover\:bg-gray-800\/40:hover,
+html[data-paper] .hover\:bg-gray-800\/50:hover,
+html[data-paper] .hover\:bg-gray-800\/60:hover,
+html[data-paper] .hover\:bg-gray-800\/70:hover {
+  background-color: var(--paper-2) !important;
+}
+html[data-paper] .marker\:text-gray-600::marker,
+html[data-paper] .placeholder\:text-gray-600::placeholder {
+  color: var(--paper-faint) !important;
+}
+
+/* Page heads (title + standfirst) close on a double rule, as a section front. */
+html[data-paper] main header:has(> h1) {
+  border-bottom: 3px double var(--paper-ink);
+  padding-bottom: 0.75rem;
+}

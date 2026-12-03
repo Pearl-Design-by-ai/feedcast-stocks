@@ -1,19 +1,19 @@
 import type { RecommendationTrend } from '@/lib/actions/stock-insights.actions';
 
 const SEGMENTS: Array<{ key: keyof RecommendationTrend; label: string; color: string }> = [
-    { key: 'strongBuy', label: 'Strong Buy', color: '#16a34a' },
-    { key: 'buy', label: 'Buy', color: '#22c55e' },
-    { key: 'hold', label: 'Hold', color: '#9095A1' },
-    { key: 'sell', label: 'Sell', color: '#FF8243' },
-    { key: 'strongSell', label: 'Strong Sell', color: '#FF495B' },
+    { key: 'strongBuy', label: 'Strong Buy', color: 'var(--up)' },
+    { key: 'buy', label: 'Buy', color: 'var(--up)' },
+    { key: 'hold', label: 'Hold', color: 'var(--paper-muted)' },
+    { key: 'sell', label: 'Sell', color: 'var(--caution)' },
+    { key: 'strongSell', label: 'Strong Sell', color: 'var(--down)' },
 ];
 
 function verdict(score: number): { label: string; color: string } {
-    if (score > 1) return { label: 'Strong Buy', color: '#16a34a' };
-    if (score > 0.3) return { label: 'Buy', color: '#22c55e' };
-    if (score > -0.3) return { label: 'Hold', color: '#FDD458' };
-    if (score > -1) return { label: 'Sell', color: '#FF8243' };
-    return { label: 'Strong Sell', color: '#FF495B' };
+    if (score > 1) return { label: 'Strong Buy', color: 'var(--up)' };
+    if (score > 0.3) return { label: 'Buy', color: 'var(--up)' };
+    if (score > -0.3) return { label: 'Hold', color: 'var(--paper-muted)' };
+    if (score > -1) return { label: 'Sell', color: 'var(--caution)' };
+    return { label: 'Strong Sell', color: 'var(--down)' };
 }
 
 /** Analyst recommendation breakdown for the latest reported month. */

@@ -20,13 +20,33 @@ main [class*="rounded-xl"][class*="bg-gray-900/"] { … }
   (or `rounded-2xl`) and a `bg-gray-900/…` opacity class. If a card's
   classes are refactored away from that pair, its animation silently stops
   (nothing breaks) — keep the pair, or extend the selectors.
-- `.tabular-nums` is globally mapped to Geist Mono — every numeric readout
-  gets the terminal face by carrying `tabular-nums`. Don't hand-set mono
-  fonts on numbers; just use `tabular-nums`.
+- `.tabular-nums` marks every numeric readout. Under the paper design it
+  prints in Libre Franklin lining tabular figures (big `text-2xl`+ figures in
+  Source Serif 4). Don't hand-set fonts on numbers; just use `tabular-nums`.
 - All motion sits behind `prefers-reduced-motion`; keep it that way.
 - The Market Pulse tape (`components/MarketPulseTape.tsx`) and tone aura
   (`components/ToneAura.tsx`) read the cached signals report — they render
   nothing when the engine is unreachable. Wrap both in `<Suspense>`.
+
+## Paper design (lib/paper.ts + app/paper.css)
+
+Markets wears the FeedCast main-site paper look (owner-only power tool since
+the closure). `lib/paper.ts` holds the day (Lavender #F2F2FE) and night
+palettes as the runtime vars globals.css reads; the (root) layout and
+`/closed` inject them via `paperThemeCss(mode)` (member's shared `theme`:
+light = day, dark = night, auto = device). `app/paper.css` (scoped to
+`html[data-paper]`) adds the faces (Bodoni Moda titles/dateline/wordmark,
+Source Serif 4 headings/figures, Libre Franklin labels/tables — OFL texts in
+`app/fonts/paper/`), hairline/double rules, and kills gradients, glow and
+shadows.
+
+- In the paper, the gray-600/700/800 vars are **hairlines** (they're mostly
+  borders). `bg-gray-600/700/800` and `text-gray-600` are re-pointed to paper
+  fills / an AA ink by a generated block at the bottom of paper.css — a NEW
+  variant (e.g. `group-hover:bg-gray-800`) needs a rule there.
+- Denim (`--brand`) is the only accent; red/green (`--up`/`--down`) only for
+  up/down; `--caution` (ochre) only for risk bands. In inline SVG use
+  `style={{ stroke: 'var(--up)' }}`, never hex. `lib/paper.test.ts` guards AA.
 
 ## Deploys
 
