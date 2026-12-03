@@ -155,7 +155,7 @@ export default function MobileDrawer({
       >
         <Menu size={26} className="shrink-0 text-gray-100" />
         <FeedcastLogo size={34} className="text-teal-400" />
-        <span className="text-xl font-semibold text-gray-100">
+        <span className="brand-wordmark whitespace-nowrap text-xl font-semibold text-gray-100">
           FeedCast <span className="text-teal-400">Markets</span>
         </span>
       </button>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Bodoni_Moda, Geist, Geist_Mono, Libre_Franklin, Source_Serif_4, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import {Toaster} from "@/components/ui/sonner";
 import PageViewBeacon from "@/components/PageViewBeacon";
 import "./globals.css";
+import "./paper.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,6 +24,46 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+});
+
+// Paper design (lib/paper.ts + app/paper.css), the FeedCast main site's faces:
+// Bodoni Moda (page titles, dateline, wordmark), Source Serif 4 (headings,
+// figures, prose), Libre Franklin (labels, tables, chrome — tabular numerals).
+// All SIL OFL 1.1 (texts in app/fonts/paper/), self-hosted by next/font,
+// latin only, variable. Geist / Space Grotesk stay loaded as fallbacks for
+// anything outside html[data-paper].
+const paperDisplay = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["opsz"],
+  style: ["normal"],
+  display: "swap",
+  variable: "--font-paper-display",
+});
+const paperText = Source_Serif_4({
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["opsz"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-paper-text",
+});
+const paperSans = Libre_Franklin({
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+  variable: "--font-paper-sans",
+});
+// Dashes only (2 KB Source Serif 4 subset, from the main site): Bodoni Moda's
+// hyphen / dashes thin to a hairline at display sizes.
+const paperDash = localFont({
+  src: "./fonts/paper/paper-dash.woff2",
+  weight: "200 900",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+002D, U+2010-2015, U+2212" }],
+  variable: "--font-paper-dash",
 });
 
 const SITE_URL = "https://markets.feedcast.news";
@@ -67,7 +109,12 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className="dark">
+        // data-paper switches on the paper type, rules and fills in app/paper.css.
+        <html
+            lang="en"
+            className={`dark ${paperDisplay.variable} ${paperText.variable} ${paperSans.variable} ${paperDash.variable}`}
+            data-paper=""
+        >
             <body
                 className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
             >

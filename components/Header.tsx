@@ -4,6 +4,18 @@ import MobileDrawer from "@/components/MobileDrawer";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { FeedcastLogo } from "@/components/FeedcastLogo";
 import { SIGN_IN_URL } from "@/lib/constants";
+import { marketsNow } from "@/lib/retirement";
+
+/** "Thursday, 3 December 2026" in Istanbul time, for the masthead dateline. */
+function datelineLabel(): string {
+    return new Intl.DateTimeFormat("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Istanbul",
+    }).format(marketsNow());
+}
 
 const Header = ({ user, initialStocks, isPowerUser = false }: { user: User | null; initialStocks: StockWithWatchlistStatus[]; isPowerUser?: boolean }) => {
     return (
@@ -18,8 +30,12 @@ const Header = ({ user, initialStocks, isPowerUser = false }: { user: User | nul
                     </div>
                     <Link href="/" className="hidden md:flex items-center justify-center gap-2">
                         <FeedcastLogo size={34} className="text-teal-400" />
-                        <span className="text-xl font-semibold text-gray-100">FeedCast <span className="text-teal-400">Markets</span></span>
+                        <span className="brand-wordmark whitespace-nowrap text-xl font-semibold text-gray-100">FeedCast <span className="text-teal-400">Markets</span></span>
                     </Link>
+                    {/* Paper dateline (Bodoni, app/paper.css) — Istanbul date, server-rendered. */}
+                    <span className="paper-dateline hidden lg:inline border-l border-gray-800 pl-3 text-sm">
+                        {datelineLabel()}
+                    </span>
                 </div>
 
                 <div className="flex items-center gap-2">

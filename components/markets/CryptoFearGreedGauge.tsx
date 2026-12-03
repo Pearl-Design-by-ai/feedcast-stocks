@@ -1,11 +1,11 @@
 import type { CryptoFearGreed } from '@/lib/actions/market-mood.actions';
 
 function moodColor(v: number): string {
-    if (v < 25) return '#FF495B';
-    if (v < 45) return '#FF8243';
-    if (v < 55) return '#FDD458';
-    if (v < 75) return '#0FEDBE';
-    return '#22c55e';
+    if (v < 25) return 'var(--down)';
+    if (v < 45) return 'var(--caution)';
+    if (v < 55) return 'var(--paper-muted)';
+    if (v < 75) return 'var(--up)';
+    return 'var(--up)';
 }
 
 /** Compact live Crypto Fear & Greed gauge (alternative.me). */
@@ -31,7 +31,7 @@ export default function CryptoFearGreedGauge({ fng }: { fng: CryptoFearGreed | n
                         className="relative mt-4 h-2 w-full rounded-full"
                         style={{
                             background:
-                                'linear-gradient(90deg,#FF495B,#FF8243,#FDD458,#0FEDBE,#22c55e)',
+                                'linear-gradient(90deg,var(--down) 0 25%,var(--caution) 25% 45%,var(--paper-hair) 45% 55%,var(--up) 55% 100%)',
                         }}
                     >
                         <span

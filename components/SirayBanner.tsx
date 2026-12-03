@@ -20,7 +20,7 @@ export default function SirayBanner() {
                             <img src="/assets/icons/siray.svg" alt="Siray.ai Logo" className="h-7 w-auto" />
                         </div>
                         <span className="text-teal-100 font-medium tracking-wide">
-                            • Reliably backed by <span className="text-[#20c997] font-bold">Siray.ai</span>
+                            • Reliably backed by <span className="text-teal-400 font-bold">Siray.ai</span>
                         </span>
                     </Link>
                     <span className="hidden sm:inline text-teal-300/60 text-xs border-l border-teal-800/50 pl-3">

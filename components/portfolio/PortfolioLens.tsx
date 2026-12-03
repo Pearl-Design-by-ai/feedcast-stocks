@@ -124,7 +124,8 @@ const STARTER: Holding[] = [
 const QUICK_ADD = ['MSFT', 'NVDA', 'AAPL', 'GOOGL', 'AMZN', 'META', 'TSLA', 'AVGO', 'LLY', 'COST'];
 
 // A stable, readable palette for allocation segments / holding accents.
-const PALETTE = ['#2dd4bf', '#818cf8', '#f472b6', '#fbbf24', '#34d399', '#60a5fa', '#fb923c', '#a78bfa', '#f87171', '#22d3ee'];
+// Paper: categorical series in ink and Denim shades (red / green stay reserved for up / down).
+const PALETTE = ['var(--paper-ink)', 'var(--brand)', 'var(--paper-muted)', 'var(--teal-100)', 'var(--paper-faint)', 'var(--color-gray-600)', 'var(--gx-300)', 'var(--brand-hover)', 'var(--gx-500)', 'var(--paper-hair)'];
 
 const pctStr = (v: number | null | undefined) =>
     v == null || !Number.isFinite(v) ? 'n/a' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
@@ -827,7 +828,7 @@ export default function PortfolioLens() {
 }
 
 function scoreColor(score: number): string {
-    return score >= 67 ? '#34d399' : score >= 40 ? '#fbbf24' : '#f87171';
+    return score >= 67 ? 'var(--up)' : score >= 40 ? 'var(--caution)' : 'var(--down)';
 }
 
 function PortfolioLensPanel({ lens, onExport }: { lens: NonNullable<PortfolioAnalysis['lens']>; onExport: () => void }) {
@@ -907,7 +908,7 @@ function HealthGauge({ score }: { score: number }) {
     return (
         <div className="mx-auto flex flex-col items-center">
             <svg width={120} height={120} viewBox="0 0 120 120" className="-rotate-90">
-                <circle cx={60} cy={60} r={r} fill="none" stroke="#1f2937" strokeWidth={10} />
+                <circle cx={60} cy={60} r={r} fill="none" style={{ stroke: 'var(--color-gray-700)' }} strokeWidth={10} />
                 <circle cx={60} cy={60} r={r} fill="none" stroke={color} strokeWidth={10} strokeLinecap="round"
                     strokeDasharray={`${dash} ${c - dash}`} />
             </svg>
@@ -930,7 +931,7 @@ function Sparkline({ values }: { values: number[] }) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
     const up = values[values.length - 1] >= values[0];
-    const color = up ? '#34d399' : '#f87171';
+    const color = up ? 'var(--up)' : 'var(--down)';
     return (
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="shrink-0">
             <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />

@@ -2,10 +2,10 @@ import { Sparkles } from 'lucide-react';
 import { getMarketRegime, type SignalState } from '@/lib/actions/regime.actions';
 
 const VERDICT_COLOR: Record<string, string> = {
-    'Risk-On': '#22c55e',
-    Neutral: '#FDD458',
-    'Risk-Off': '#FF8243',
-    Stress: '#FF495B',
+    'Risk-On': 'var(--up)',
+    Neutral: 'var(--paper-muted)',
+    'Risk-Off': 'var(--caution)',
+    Stress: 'var(--down)',
 };
 
 function stateChip(state: SignalState) {
@@ -26,7 +26,7 @@ export default async function MarketRegimeView() {
         );
     }
 
-    const color = VERDICT_COLOR[regime.verdict] ?? '#FDD458';
+    const color = VERDICT_COLOR[regime.verdict] ?? 'var(--paper-muted)';
 
     return (
         <div className="flex flex-col gap-5">
@@ -44,7 +44,7 @@ export default async function MarketRegimeView() {
 
                 <div
                     className="relative mt-5 h-2.5 w-full rounded-full"
-                    style={{ background: 'linear-gradient(90deg,#FF495B,#FF8243,#FDD458,#0FEDBE,#22c55e)' }}
+                    style={{ background: 'linear-gradient(90deg,var(--down) 0 25%,var(--caution) 25% 45%,var(--paper-hair) 45% 55%,var(--up) 55% 100%)' }}
                 >
                     <span
                         className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gray-950 bg-white shadow"

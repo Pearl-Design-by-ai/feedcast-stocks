@@ -60,21 +60,21 @@ export default function PayoffChart({
             </defs>
 
             {/* Profit / loss shading */}
-            <path d={area} fill="#10b981" opacity={0.16} clipPath={`url(#above-${clip})`} />
-            <path d={area} fill="#ef4444" opacity={0.16} clipPath={`url(#below-${clip})`} />
+            <path d={area} style={{ fill: 'var(--up)' }} opacity={0.16} clipPath={`url(#above-${clip})`} />
+            <path d={area} style={{ fill: 'var(--down)' }} opacity={0.16} clipPath={`url(#below-${clip})`} />
 
             {/* Zero line */}
-            <line x1={padL} y1={zeroY} x2={W - padR} y2={zeroY} stroke="#6b7280" strokeWidth={1} strokeDasharray="4 4" />
+            <line x1={padL} y1={zeroY} x2={W - padR} y2={zeroY} style={{ stroke: 'var(--paper-hair)' }} strokeWidth={1} strokeDasharray="4 4" />
 
             {/* P/L curve, colored by side */}
-            <path d={line} fill="none" stroke="#10b981" strokeWidth={2} clipPath={`url(#above-${clip})`} />
-            <path d={line} fill="none" stroke="#ef4444" strokeWidth={2} clipPath={`url(#below-${clip})`} />
+            <path d={line} fill="none" style={{ stroke: 'var(--up)' }} strokeWidth={2} clipPath={`url(#above-${clip})`} />
+            <path d={line} fill="none" style={{ stroke: 'var(--down)' }} strokeWidth={2} clipPath={`url(#below-${clip})`} />
 
             {/* Current price marker */}
             {spot >= xMin && spot <= xMax && (
                 <>
-                    <line x1={px(spot)} y1={padT} x2={px(spot)} y2={H - padB} stroke="#2dd4bf" strokeWidth={1} strokeDasharray="3 3" opacity={0.8} />
-                    <text x={px(spot)} y={H - 6} fontSize={10} fill="#2dd4bf" textAnchor="middle">
+                    <line x1={px(spot)} y1={padT} x2={px(spot)} y2={H - padB} style={{ stroke: 'var(--brand)' }} strokeWidth={1} strokeDasharray="3 3" opacity={0.8} />
+                    <text x={px(spot)} y={H - 6} fontSize={10} style={{ fill: 'var(--brand)' }} textAnchor="middle">
                         {spot.toFixed(0)}
                     </text>
                 </>
@@ -84,8 +84,8 @@ export default function PayoffChart({
             {breakevens.map((b) =>
                 b >= xMin && b <= xMax ? (
                     <g key={b}>
-                        <circle cx={px(b)} cy={zeroY} r={3.5} fill="#e5e7eb" stroke="#111827" strokeWidth={1} />
-                        <text x={px(b)} y={zeroY - 7} fontSize={9} fill="#9ca3af" textAnchor="middle">
+                        <circle cx={px(b)} cy={zeroY} r={3.5} style={{ fill: 'var(--paper)', stroke: 'var(--paper-ink)' }} strokeWidth={1} />
+                        <text x={px(b)} y={zeroY - 7} fontSize={9} style={{ fill: 'var(--paper-muted)' }} textAnchor="middle">
                             {b.toFixed(0)}
                         </text>
                     </g>

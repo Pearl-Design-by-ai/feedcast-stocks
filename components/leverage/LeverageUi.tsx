@@ -203,10 +203,10 @@ function Sparkline({ curve }: { curve: BtPoint[] }) {
 
     return (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-24 w-full" aria-hidden>
-            <line x1="0" x2="100" y1={yBase} y2={yBase} stroke="#374151" strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
-            <polyline points={line('lev3x')} fill="none" stroke="#4b5563" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-            <polyline points={line('flat')} fill="none" stroke="#2dd4bf" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            <polyline points={line('strat')} fill="none" stroke="#a78bfa" strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
+            <line x1="0" x2="100" y1={yBase} y2={yBase} style={{ stroke: 'var(--paper-hair)' }} strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
+            <polyline points={line('lev3x')} fill="none" style={{ stroke: 'var(--paper-hair)' }} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            <polyline points={line('flat')} fill="none" style={{ stroke: 'var(--paper-ink)' }} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            <polyline points={line('strat')} fill="none" style={{ stroke: 'var(--brand)' }} strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
         </svg>
     );
 }
@@ -246,9 +246,9 @@ export function PairBacktestCard({ p }: { p: PairBacktest }) {
             </div>
 
             <div className="mt-3 flex flex-col gap-1.5">
-                <LegRow label={`Rotation strategy (${p.leveragedSymbol}↔${p.baseSymbol})`} color="#a78bfa" leg={p.strategy} highlight />
-                <LegRow label={`Plain ${p.baseSymbol} (1x buy & hold)`} color="#2dd4bf" leg={p.flat} />
-                <LegRow label={`Buy & hold ${p.leveragedSymbol} (3x, no timing)`} color="#4b5563" leg={p.lev3x} />
+                <LegRow label={`Rotation strategy (${p.leveragedSymbol}↔${p.baseSymbol})`} color="var(--brand)" leg={p.strategy} highlight />
+                <LegRow label={`Plain ${p.baseSymbol} (1x buy & hold)`} color="var(--paper-ink)" leg={p.flat} />
+                <LegRow label={`Buy & hold ${p.leveragedSymbol} (3x, no timing)`} color="var(--paper-hair)" leg={p.lev3x} />
             </div>
 
             <p className="mt-3 text-[11px] leading-relaxed text-gray-400">
@@ -275,9 +275,9 @@ export function BacktestSection({ bt }: { bt: LeverageBacktest }) {
                     versus simply buying and holding the plain 1x, and versus holding the 3x with no timing at all. Net of ~{bt.costBps} bps per {bt.rebal} rebalance; gross of taxes.
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500">
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: '#a78bfa' }} /> Rotation strategy</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: '#2dd4bf' }} /> Plain 1x</span>
-                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: '#4b5563' }} /> Buy & hold 3x</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: 'var(--brand)' }} /> Rotation strategy</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: 'var(--paper-ink)' }} /> Plain 1x</span>
+                    <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-full" style={{ backgroundColor: 'var(--paper-hair)' }} /> Buy & hold 3x</span>
                     <span className="inline-flex items-center gap-1.5"><span className="h-0 w-3 border-t border-dashed border-gray-600" /> $100k start</span>
                 </div>
             </div>
@@ -307,11 +307,11 @@ function StressSparkline({ curve, shockStartIdx }: { curve: BtPoint[]; shockStar
 
     return (
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-28 w-full" aria-hidden>
-            <rect x={shockX} y="0" width={100 - shockX} height="100" fill="#ef4444" opacity="0.06" />
-            <line x1={shockX} x2={shockX} y1="0" y2="100" stroke="#ef4444" strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
-            <polyline points={line('lev3x')} fill="none" stroke="#4b5563" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-            <polyline points={line('flat')} fill="none" stroke="#2dd4bf" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            <polyline points={line('strat')} fill="none" stroke="#a78bfa" strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
+            <rect x={shockX} y="0" width={100 - shockX} height="100" style={{ fill: 'var(--down)' }} opacity="0.06" />
+            <line x1={shockX} x2={shockX} y1="0" y2="100" style={{ stroke: 'var(--down)' }} strokeWidth={1} strokeDasharray="2 2" vectorEffect="non-scaling-stroke" />
+            <polyline points={line('lev3x')} fill="none" style={{ stroke: 'var(--paper-hair)' }} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            <polyline points={line('flat')} fill="none" style={{ stroke: 'var(--paper-ink)' }} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            <polyline points={line('strat')} fill="none" style={{ stroke: 'var(--brand)' }} strokeWidth={1.75} vectorEffect="non-scaling-stroke" />
         </svg>
     );
 }
@@ -357,9 +357,9 @@ export function StressPairCard({ p }: { p: PairStress }) {
                 <span>Strategy</span><span className="hidden text-right sm:block">At shock</span><span className="text-right">Shock Δ</span><span className="text-right">After</span>
             </div>
             <div className="flex flex-col gap-1.5">
-                <StressLegRow label={`Rotation (${p.leveragedSymbol}↔${p.baseSymbol})`} color="#a78bfa" leg={p.strategy} shockPct={p.shockStratPct} peak={p.peakStrat} highlight />
-                <StressLegRow label={`Plain ${p.baseSymbol} (1x)`} color="#2dd4bf" leg={p.flat} shockPct={p.shockFlatPct} peak={p.peakFlat} />
-                <StressLegRow label={`Buy & hold ${p.leveragedSymbol} (3x)`} color="#4b5563" leg={p.lev3x} shockPct={p.shockLev3xPct} peak={p.peakLev3x} />
+                <StressLegRow label={`Rotation (${p.leveragedSymbol}↔${p.baseSymbol})`} color="var(--brand)" leg={p.strategy} shockPct={p.shockStratPct} peak={p.peakStrat} highlight />
+                <StressLegRow label={`Plain ${p.baseSymbol} (1x)`} color="var(--paper-ink)" leg={p.flat} shockPct={p.shockFlatPct} peak={p.peakFlat} />
+                <StressLegRow label={`Buy & hold ${p.leveragedSymbol} (3x)`} color="var(--paper-hair)" leg={p.lev3x} shockPct={p.shockLev3xPct} peak={p.peakLev3x} />
             </div>
 
             <p className="mt-3 text-[11px] leading-relaxed text-gray-400">

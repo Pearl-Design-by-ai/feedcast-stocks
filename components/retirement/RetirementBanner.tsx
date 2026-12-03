@@ -36,7 +36,7 @@ export default function RetirementBanner({
         <section
             role="region"
             aria-label="Markets is closing"
-            className="relative mb-6 rounded-lg border border-teal-400/40 bg-teal-400/10 px-4 py-3 pr-11 text-sm leading-relaxed text-gray-300 md:pl-5"
+            className="relative mb-6 border-t-[3px] border-b border-t-gray-100 border-b-gray-800 py-3 pr-11 text-sm leading-relaxed text-gray-300"
         >
             <p>
                 <strong className="font-semibold text-gray-100">Markets (Beta) is closing</strong> on{' '}

@@ -79,7 +79,7 @@ export default function CreateAlertModal({
                     {children}
                 </DialogTrigger>
             )}
-            <DialogContent className="sm:max-w-[425px] bg-[#0A0A0A] border-gray-800 text-white shadow-2xl">
+            <DialogContent className="sm:max-w-[425px] bg-gray-900 border-gray-800 text-white shadow-2xl">
                 <DialogHeader>
                     <DialogTitle className="text-2xl font-bold tracking-tight text-white mb-2">Price Alert</DialogTitle>
                 </DialogHeader>
@@ -104,7 +104,7 @@ export default function CreateAlertModal({
                             <Input
                                 disabled
                                 value={`${companyName || symbol} (${symbol})`}
-                                className="bg-[#1C1C1F] border-none text-gray-500 shadow-inner rounded-md h-10"
+                                className="bg-gray-800 border-none text-gray-500 shadow-inner rounded-md h-10"
                             />
                         </div>
                     </div>
@@ -113,10 +113,10 @@ export default function CreateAlertModal({
                     <div className="grid gap-2">
                         <Label className="text-gray-400 text-sm font-medium">Alert type</Label>
                         <Select disabled defaultValue="price">
-                            <SelectTrigger className="bg-[#1C1C1F] border-gray-800 text-gray-200">
+                            <SelectTrigger className="bg-gray-800 border-gray-800 text-gray-200">
                                 <SelectValue placeholder="Select type" />
                             </SelectTrigger>
-                            <SelectContent className="bg-[#1C1C1F] border-gray-800 text-gray-200">
+                            <SelectContent className="bg-gray-800 border-gray-800 text-gray-200">
                                 <SelectItem value="price">Price</SelectItem>
                             </SelectContent>
                         </Select>
@@ -126,10 +126,10 @@ export default function CreateAlertModal({
                     <div className="grid gap-2">
                         <Label className="text-gray-400 text-sm font-medium">Condition</Label>
                         <Select value={condition} onValueChange={(val) => setCondition(val as "ABOVE" | "BELOW")}>
-                            <SelectTrigger className="bg-[#1C1C1F] border-gray-800 text-gray-200 hover:border-gray-700 transition-colors">
+                            <SelectTrigger className="bg-gray-800 border-gray-800 text-gray-200 hover:border-gray-700 transition-colors">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent className="bg-[#1C1C1F] border-gray-800 text-gray-200">
+                            <SelectContent className="bg-gray-800 border-gray-800 text-gray-200">
                                 <SelectItem value="ABOVE">Greater than {">"}</SelectItem>
                                 <SelectItem value="BELOW">Less than {"<"}</SelectItem>
                             </SelectContent>
@@ -147,7 +147,7 @@ export default function CreateAlertModal({
                                 value={targetPrice}
                                 onChange={(e) => setTargetPrice(e.target.value)}
                                 placeholder="eg: 140"
-                                className="pl-7 bg-[#1C1C1F] border-gray-800 text-white placeholder:text-gray-600 focus:border-yellow-500 focus:ring-yellow-500/20 transition-all rounded-md h-10 font-mono"
+                                className="pl-7 bg-gray-800 border-gray-800 text-white placeholder:text-gray-600 focus:border-yellow-500 focus:ring-yellow-500/20 transition-all rounded-md h-10 font-mono"
                             />
                         </div>
                     </div>
@@ -164,7 +164,7 @@ export default function CreateAlertModal({
                         <Button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-[#FACC15] hover:bg-[#EAB308] text-black font-bold h-11 text-base transition-all shadow-[0_0_15px_rgba(250,204,21,0.2)]"
+                            className="w-full bg-teal-500 hover:bg-teal-600 text-gray-950 font-bold h-11 text-base transition-all shadow-[0_0_15px_rgba(250,204,21,0.2)]"
                         >
                             {loading ? "Creating Alert..." : "Create Alert"}
                         </Button>
