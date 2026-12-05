@@ -67,7 +67,7 @@ Our background jobs are defined in `lib/inngest/functions.ts`.
 | :--- | :--- | :--- | :--- |
 | `sign-up-email` | 🔔 Event | `app/user.created` | **Personalized Onboarding.** Generates a custom welcome message based on user quiz results. |
 | `weekly-news-summary` | ⏱️ Cron | `0 9 * * 1` (Mon 9AM) | **Market Intelligence.** Summarizes top financial news and broadcasts to all users via Kit. |
-| `check-stock-alerts` | ⏱️ Cron | `*/5 * * * *` | **Real-time Monitoring.** Checks user price targets against live market data. |
+| `check-stock-alerts` | ⏱️ Cron | `5-59/10 * * * *` | **Real-time Monitoring.** Checks user price targets against live market data. |
 | `check-inactive-users` | ⏱️ Cron | `0 10 * * *` | **Re-engagement.** Identifies dormant users (>30 days) and sends a "We miss you" nudge. |
 
 ---

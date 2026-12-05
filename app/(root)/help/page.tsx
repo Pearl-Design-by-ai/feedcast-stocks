@@ -39,7 +39,7 @@ export default function HelpPage() {
     },
     {
       question: "My alerts aren't triggering.",
-      answer: "Alerts run every 5 minutes via our background jobs. Ensure you've confirmed your email address, as we send notifications primarily via email."
+      answer: "Alerts run every 10 minutes via our background jobs. Ensure you've confirmed your email address, as we send notifications primarily via email."
     }
   ];
 

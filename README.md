@@ -97,7 +97,7 @@ dedupe).
 
 ### Alert emails
 
-When a price alert triggers, the 5-minute cron emails the alert owner via
+When a price alert triggers, the 10-minute cron emails the alert owner via
 Feedcast's transactional email service. It POSTs a template-render request to
 `FEEDCAST_EMAIL_ENDPOINT` (bearer `FEEDCAST_EMAIL_SECRET`):
 
@@ -126,7 +126,8 @@ still trigger — they just don't email.
 
 Deployed to Cloudflare Workers via the [OpenNext](https://opennext.js.org/cloudflare)
 adapter at `stocks.feedcast.news`. A separate `feedcast-stocks-cron` Worker
-fires every 5 minutes to evaluate price alerts.
+fires every 10 minutes (at :05, :15, …) to evaluate price alerts, and every
+10 minutes on the hour (:00, :10, …) to warm stock-page caches.
 
 ```bash
 npm run deploy   # opennextjs-cloudflare build + wrangler deploy
