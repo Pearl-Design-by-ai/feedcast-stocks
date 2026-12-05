@@ -7,7 +7,7 @@ import { currentSession } from '@/lib/valuation';
 import { isRetentionDue, retentionCutoff } from '@/lib/analytics/retention';
 
 /**
- * Rebuild the valuation screen once per trading session. This 5-minute cron is
+ * Rebuild the valuation screen once per trading session. This 10-minute cron is
  * the reliable driver (a worker request that runs to completion, unlike a
  * page's best-effort background task): right after each US close the session
  * flips, the stored screen is no longer "complete", and the next few ticks
@@ -49,7 +49,7 @@ async function prunePageViewsIfDue(admin: SupabaseClient): Promise<number> {
 /**
  * Price-alert cron endpoint.
  *
- * Triggered every 5 minutes by the separate `feedcast-stocks-cron`
+ * Triggered every 10 minutes (at :05, :15, …) by the separate `feedcast-stocks-cron`
  * Worker (Cloudflare Cron Triggers), which POSTs here with a
  * `Authorization: Bearer ${CRON_SECRET}` header.
  *

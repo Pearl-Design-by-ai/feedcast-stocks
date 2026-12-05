@@ -8,9 +8,11 @@
  * cron logic isolated; the main app Worker stays untouched.
  *
  * Two schedules (see wrangler.jsonc), dispatched on `event.cron`:
- *   - every 5 minutes → POST /api/cron/check-alerts (price alerts)
- *   - every 10 minutes → POST /api/cron/warm-stocks (stock-page cache warm-up)
- * Both send the CRON_SECRET as Bearer auth.
+ *   - every 10 minutes at :05, :15, … → POST /api/cron/check-alerts (price alerts)
+ *   - every 10 minutes at :00, :10, … → POST /api/cron/warm-stocks (stock-page cache warm-up)
+ * The alert check is offset 5 minutes from the warm job so the two never fire
+ * together — and so the cron strings stay distinct, since dispatch is on
+ * `event.cron`. Both send the CRON_SECRET as Bearer auth.
  */
 
 interface Env {
@@ -21,6 +23,7 @@ interface Env {
 }
 
 const WARM_CRON = '*/10 * * * *';
+const ALERTS_CRON = '5-59/10 * * * *';
 
 async function post(env: Env, path: string, cron: string): Promise<void> {
   const start = Date.now();
@@ -41,7 +44,11 @@ export default {
       await post(env, '/api/cron/warm-stocks', event.cron);
       return;
     }
-    await post(env, '/api/cron/check-alerts', event.cron);
+    if (event.cron === ALERTS_CRON) {
+      await post(env, '/api/cron/check-alerts', event.cron);
+      return;
+    }
+    console.error(`[cron] unknown schedule ${event.cron}`);
   },
 
   // Required so the deploy doesn't fail with "Worker has no handler" —

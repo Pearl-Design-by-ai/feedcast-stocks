@@ -212,7 +212,10 @@ describe('rate limit', () => {
 describe('retention', () => {
     it('runs once a day after 03:00 UTC and cuts at 400 days', () => {
         expect(isRetentionDue(new Date('2026-10-21T03:02:00Z'))).toBe(true);
-        expect(isRetentionDue(new Date('2026-10-21T03:05:00Z'))).toBe(false);
+        expect(isRetentionDue(new Date('2026-10-21T03:05:00Z'))).toBe(true);
+        expect(isRetentionDue(new Date('2026-10-21T03:09:59Z'))).toBe(true);
+        expect(isRetentionDue(new Date('2026-10-21T03:10:00Z'))).toBe(false);
+        expect(isRetentionDue(new Date('2026-10-21T03:15:00Z'))).toBe(false);
         expect(isRetentionDue(new Date('2026-10-21T15:02:00Z'))).toBe(false);
         expect(retentionCutoff(new Date('2026-10-21T03:00:00Z'))).toBe('2025-09-16T03:00:00.000Z');
     });

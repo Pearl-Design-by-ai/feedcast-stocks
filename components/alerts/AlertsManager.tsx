@@ -261,7 +261,7 @@ export default function AlertsManager({ alerts, prices, suggestions }: AlertsMan
                         <span className="font-semibold text-gray-200">1. Set a target.</span> Pick a stock, a price, and whether to fire when it rises above or falls below.
                     </li>
                     <li className="rounded-lg border border-gray-800 bg-gray-950/40 p-3">
-                        <span className="font-semibold text-gray-200">2. We watch it.</span> Live prices are checked about every 5 minutes during market hours.
+                        <span className="font-semibold text-gray-200">2. We watch it.</span> Live prices are checked about every 10 minutes during market hours.
                     </li>
                     <li className="rounded-lg border border-gray-800 bg-gray-950/40 p-3">
                         <span className="font-semibold text-gray-200">3. You get pinged.</span> The moment your condition is met we email you and mark it <span className="text-green-400">Triggered</span> here.
