@@ -19,13 +19,16 @@
  *
  * Before calling anything, the tick is checked against the real NYSE session
  * in New York time (lib/market-hours.ts: holidays, 13:00 early closes, DST).
- * In-session ticks outside 09:30–close ET, and the post-close tick on a
- * non-trading day, do nothing but log one line. The post-close cron fires
- * once per weekday, so it runs at most once per trading day. Every call sends
- * the CRON_SECRET as Bearer auth.
+ * In-session ticks outside 09:30–close ET do nothing but log one line. The
+ * post-close cron fires once per weekday, so it runs at most once per trading
+ * day; it also drives the daily page-view retention prune
+ * (lib/analytics/retention.ts), so on a non-trading weekday it still calls
+ * check-alerts with `?prune=only` — prune only, no market fetches. Every call
+ * sends the CRON_SECRET as Bearer auth.
  */
 
 import { isAfterCloseOnTradingDay, isMarketOpen } from '../lib/market-hours';
+import { retentionQuery } from '../lib/analytics/retention';
 
 interface Env {
   /** Main app worker URL, e.g. https://stocks.feedcast.news */
@@ -54,11 +57,17 @@ async function post(env: Env, path: string, cron: string): Promise<void> {
   }
 }
 
-/** Which endpoints a tick should call at `now` — empty when the market is shut. */
+/** Which endpoints a tick should call at `now` — empty when the market is shut
+ * (the post-close tick always prunes). */
 function pathsFor(cron: string, now: Date): string[] | null {
   if (cron === WARM_CRON) return isMarketOpen(now) ? [WARM_PATH] : [];
   if (cron === ALERTS_CRON) return isMarketOpen(now) ? [ALERTS_PATH] : [];
-  if (cron === POST_CLOSE_CRON) return isAfterCloseOnTradingDay(now) ? [ALERTS_PATH, WARM_PATH] : [];
+  if (cron === POST_CLOSE_CRON) {
+    // The retention prune isn't market data — it runs every weekday.
+    return isAfterCloseOnTradingDay(now)
+      ? [ALERTS_PATH + retentionQuery(true), WARM_PATH]
+      : [ALERTS_PATH + retentionQuery(false)];
+  }
   return null;
 }
 
