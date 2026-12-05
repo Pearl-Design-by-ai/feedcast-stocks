@@ -53,6 +53,11 @@ const CACHE_TTLS: Array<[prefix: string, seconds: number]> = [
   ['/v1/manager', 3_600],
 ];
 
+// Intraday price-driven reads: while the NYSE is closed, the entry fetched after
+// the close is served as-is (lib/swr-cache.ts `marketHours`) — no re-fetching
+// the same closing prices all weekend.
+const MARKET_HOURS_PREFIXES = ['/v1/market/regime', '/v1/divergence'];
+
 function cacheTtlFor(path: string): number {
   const entry = CACHE_TTLS.find(([prefix]) => path.startsWith(prefix));
   return entry ? entry[1] : 0;
@@ -117,6 +122,7 @@ async function call<T>(
         fresh: ttl,
         timeoutMs: softTimeoutMs,
         shouldCache: (v) => v !== null && v !== undefined && !isErrorShaped(v),
+        marketHours: MARKET_HOURS_PREFIXES.some((prefix) => path.startsWith(prefix)),
       },
       live
     );

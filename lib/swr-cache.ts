@@ -21,6 +21,7 @@
  */
 
 import { getMarketKV } from '@/lib/market-cache';
+import { settledCloseBefore } from '@/lib/market-hours';
 
 export interface SwrOptions<T> {
     /** Seconds an entry is served without revalidation. */
@@ -31,7 +32,17 @@ export interface SwrOptions<T> {
     timeoutMs?: number;
     /** Whether a loaded value may be stored. Default: not null/undefined. */
     shouldCache?: (value: T) => boolean;
+    /**
+     * Price-driven data. While the NYSE is closed, an entry fetched after the
+     * last session settled is the closing data — serve it without refreshing
+     * (an older one is refreshed once, however fresh), and keep it stored for MARKET_CLOSED_KEEP_SECONDS so weekends and
+     * holidays don't re-fetch upstream. Behaviour while open is unchanged.
+     */
+    marketHours?: boolean;
 }
+
+/** Long enough to bridge a holiday weekend (e.g. Thanksgiving Thu → Mon open). */
+const MARKET_CLOSED_KEEP_SECONDS = 5 * 86400;
 
 type Envelope<T> = { v: T; t: number };
 
@@ -138,19 +149,25 @@ export async function swrCached<T>(
 ): Promise<T | null> {
     const freshMs = opts.fresh * 1000;
     const lifetimeMs = freshMs + (opts.stale ?? defaultStaleSeconds(opts.fresh)) * 1000;
+    // How long an entry is kept; staleness decisions still use lifetimeMs.
+    const keepMs = opts.marketHours ? Math.max(lifetimeMs, MARKET_CLOSED_KEEP_SECONDS * 1000) : lifetimeMs;
     const shouldCache = opts.shouldCache ?? ((v: T) => v !== null && v !== undefined);
 
-    const entry = await readEntry<T>(key, lifetimeMs);
+    const entry = await readEntry<T>(key, keepMs);
     if (entry) {
+        // Market closed: closing data is final until the open; anything fetched
+        // before the close settled is outdated however young it is.
+        const settled = opts.marketHours ? settledCloseBefore(new Date()) : null;
+        if (settled !== null && entry.t >= settled) return entry.v;
         const age = Date.now() - entry.t;
-        if (age < freshMs) return entry.v;
+        if (age < freshMs && settled === null) return entry.v;
         if (age < lifetimeMs) {
-            if (!inflight.has(key)) void runInBackground(refresh(key, lifetimeMs, shouldCache, loader));
+            if (!inflight.has(key)) void runInBackground(refresh(key, keepMs, shouldCache, loader));
             return entry.v;
         }
     }
 
-    const pending = refresh(key, lifetimeMs, shouldCache, loader);
+    const pending = refresh(key, keepMs, shouldCache, loader);
     if (!opts.timeoutMs) return pending;
 
     let timer: ReturnType<typeof setTimeout> | undefined;

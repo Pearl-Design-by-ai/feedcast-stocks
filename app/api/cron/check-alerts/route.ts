@@ -49,7 +49,8 @@ async function prunePageViewsIfDue(admin: SupabaseClient): Promise<number> {
 /**
  * Price-alert cron endpoint.
  *
- * Triggered every 10 minutes (at :05, :15, …) by the separate `feedcast-stocks-cron`
+ * Triggered every 10 minutes (at :05, :15, …) during the NYSE session, plus
+ * once after each trading day's close, by the separate `feedcast-stocks-cron`
  * Worker (Cloudflare Cron Triggers), which POSTs here with a
  * `Authorization: Bearer ${CRON_SECRET}` header.
  *
