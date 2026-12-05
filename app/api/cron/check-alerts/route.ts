@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from '@/lib/supabase/admin';
 import { isFeedcastEmailConfigured, sendStockAlertEmail } from '@/lib/email/feedcast';
 import { getValuationScreen, runValuationScan } from '@/lib/actions/valuation.actions';
 import { currentSession } from '@/lib/valuation';
-import { isRetentionDue, retentionCutoff } from '@/lib/analytics/retention';
+import { isPruneOnly, isRetentionDue, retentionCutoff } from '@/lib/analytics/retention';
 
 /**
  * Rebuild the valuation screen once per trading session. This 10-minute cron is
@@ -28,13 +28,16 @@ async function rebuildValuationIfNeeded(): Promise<number> {
 }
 
 /**
- * Daily page-view retention: in the first tick after 03:00 UTC, delete
- * markets_page_views rows older than 400 days. Returns rows deleted, or -1
- * when not due / on error (never fails the alert run).
+ * Weekday page-view retention: when the post-close tick passes `?prune=…`,
+ * delete markets_page_views rows older than 400 days. Returns rows deleted,
+ * or -1 when not due / on error (never fails the alert run).
  */
-async function prunePageViewsIfDue(admin: SupabaseClient): Promise<number> {
+async function prunePageViewsIfDue(
+  admin: SupabaseClient,
+  params: URLSearchParams
+): Promise<number> {
+  if (!isRetentionDue(params)) return -1;
   const now = new Date();
-  if (!isRetentionDue(now)) return -1;
   const { count, error } = await admin
     .from('markets_page_views')
     .delete({ count: 'exact' })
@@ -49,9 +52,13 @@ async function prunePageViewsIfDue(admin: SupabaseClient): Promise<number> {
 /**
  * Price-alert cron endpoint.
  *
- * Triggered every 10 minutes (at :05, :15, …) by the separate `feedcast-stocks-cron`
+ * Triggered every 10 minutes (at :05, :15, …) during the NYSE session, plus
+ * once after each trading day's close, by the separate `feedcast-stocks-cron`
  * Worker (Cloudflare Cron Triggers), which POSTs here with a
- * `Authorization: Bearer ${CRON_SECRET}` header.
+ * `Authorization: Bearer ${CRON_SECRET}` header. The post-close tick adds
+ * `?prune=1` (page-view retention after the alert run); on a non-trading
+ * weekday it sends `?prune=only` instead, which prunes and skips everything
+ * that touches market data.
  *
  * 1. Loads every alert that is still `active`, not yet `triggered` and not
  *    expired, fetches the current Finnhub quote for each distinct symbol,
@@ -225,6 +232,12 @@ async function handle(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const params = request.nextUrl.searchParams;
+  if (isPruneOnly(params)) {
+    const pageViewsPruned = await prunePageViewsIfDue(getSupabaseAdmin(), params);
+    return NextResponse.json({ pageViewsPruned });
+  }
+
   const token = process.env.FINNHUB_API_KEY;
   if (!token) {
     return NextResponse.json(
@@ -313,8 +326,8 @@ async function handle(request: NextRequest) {
   // Rebuild the valuation screen once per session (after each close).
   const valuationScored = await rebuildValuationIfNeeded();
 
-  // Once a day, prune page views past the 400-day retention window.
-  const pageViewsPruned = await prunePageViewsIfDue(admin);
+  // Once per weekday (post-close tick), prune page views past retention.
+  const pageViewsPruned = await prunePageViewsIfDue(admin, params);
 
   return NextResponse.json({
     checked,

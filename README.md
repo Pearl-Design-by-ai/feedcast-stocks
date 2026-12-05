@@ -126,8 +126,13 @@ still trigger — they just don't email.
 
 Deployed to Cloudflare Workers via the [OpenNext](https://opennext.js.org/cloudflare)
 adapter at `stocks.feedcast.news`. A separate `feedcast-stocks-cron` Worker
-fires every 10 minutes (at :05, :15, …) to evaluate price alerts, and every
-10 minutes on the hour (:00, :10, …) to warm stock-page caches.
+fires only while US stock markets are open (NYSE regular session, holidays
+and 13:00 ET early closes respected — see `lib/market-hours.ts`): every 10
+minutes (at :05, :15, …) to evaluate price alerts, and every 10 minutes on the
+hour (:00, :10, …) to warm stock-page caches, plus one post-close tick per
+trading day that does both with closing prices. While the market is closed,
+quotes and daily closes are served from the cached closing data rather than
+re-fetched upstream.
 
 ```bash
 npm run deploy   # opennextjs-cloudflare build + wrangler deploy

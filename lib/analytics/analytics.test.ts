@@ -13,7 +13,7 @@ import {
 import { dailySalt, resolveSaltSecret, utcDate, visitorHash } from './hash';
 import { HourlyLimiter, overHourlyLimit, RATE_LIMIT_PER_HOUR } from './rate-limit';
 import { canViewStats, classifyViewer } from './owner';
-import { isRetentionDue, retentionCutoff } from './retention';
+import { isPruneOnly, isRetentionDue, retentionCutoff, retentionQuery } from './retention';
 import { aggregateStats, dayKeys, type PageViewRow } from './stats';
 
 const SECRET = 'test-secret';
@@ -210,13 +210,25 @@ describe('rate limit', () => {
 });
 
 describe('retention', () => {
-    it('runs once a day after 03:00 UTC and cuts at 400 days', () => {
-        expect(isRetentionDue(new Date('2026-10-21T03:02:00Z'))).toBe(true);
-        expect(isRetentionDue(new Date('2026-10-21T03:05:00Z'))).toBe(true);
-        expect(isRetentionDue(new Date('2026-10-21T03:09:59Z'))).toBe(true);
-        expect(isRetentionDue(new Date('2026-10-21T03:10:00Z'))).toBe(false);
-        expect(isRetentionDue(new Date('2026-10-21T03:15:00Z'))).toBe(false);
-        expect(isRetentionDue(new Date('2026-10-21T15:02:00Z'))).toBe(false);
+    const q = (s: string) => new URLSearchParams(s);
+
+    it('is due only when the post-close tick asks for it', () => {
+        expect(isRetentionDue(q(retentionQuery(true)))).toBe(true);
+        expect(isRetentionDue(q(retentionQuery(false)))).toBe(true);
+        expect(isRetentionDue(q(''))).toBe(false);
+        expect(isRetentionDue(q('prune=0'))).toBe(false);
+        expect(isRetentionDue(q('other=1'))).toBe(false);
+    });
+
+    it('skips market work only on non-trading days', () => {
+        expect(retentionQuery(true)).toBe('?prune=1');
+        expect(retentionQuery(false)).toBe('?prune=only');
+        expect(isPruneOnly(q(retentionQuery(true)))).toBe(false);
+        expect(isPruneOnly(q(retentionQuery(false)))).toBe(true);
+        expect(isPruneOnly(q(''))).toBe(false);
+    });
+
+    it('cuts at 400 days', () => {
         expect(retentionCutoff(new Date('2026-10-21T03:00:00Z'))).toBe('2025-09-16T03:00:00.000Z');
     });
 });

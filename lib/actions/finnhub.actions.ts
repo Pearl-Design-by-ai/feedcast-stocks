@@ -116,6 +116,8 @@ function getExchangeLabel(symbol: string, exchange?: string) {
 // 60 req/min free-tier limit. Fresh for 30s; for up to 10 min after that the
 // last quote is served instantly while one background refresh runs. The alert
 // cron uses its own uncached fetch, so alert accuracy is never affected.
+// While the NYSE is closed the settled closing quote is served without
+// re-fetching (swr-cache `marketHours`).
 // ---------------------------------------------------------------------------
 const QUOTE_FRESH_SECONDS = 30;
 const QUOTE_STALE_SECONDS = 600;
@@ -132,6 +134,7 @@ export async function getQuote(symbol: string): Promise<FinnhubQuote | null> {
                 timeoutMs: FINNHUB_SOFT_TIMEOUT_MS,
                 // An empty quote ({c: 0}) is a miss, not a price — never cache it.
                 shouldCache: (q) => !!q?.c,
+                marketHours: true,
             },
             () => fetchLive<FinnhubQuote>(url)
         );

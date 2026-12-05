@@ -19,9 +19,10 @@ import { getWatchlistSymbolsByEmail } from '@/lib/actions/watchlist.actions';
 /**
  * Stock-page cache warm-up.
  *
- * Triggered every 10 minutes by the `feedcast-stocks-cron` Worker (same
- * Bearer CRON_SECRET as check-alerts). Walks the top ~50 popular symbols plus
- * the owner's watchlist and touches every SWR-cached read the stock page
+ * Triggered every 10 minutes during the NYSE session, plus once after each
+ * trading day's close to pick up closing prices, by the `feedcast-stocks-cron`
+ * Worker (same Bearer CRON_SECRET as check-alerts). Walks the top ~50
+ * popular symbols plus the owner's watchlist and touches every SWR-cached read the stock page
  * makes, so first views never pay a cold upstream. Fresh entries cost
  * nothing; stale ones trigger one background refresh; only missing ones fetch.
  *

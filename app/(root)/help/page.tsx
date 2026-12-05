@@ -39,7 +39,7 @@ export default function HelpPage() {
     },
     {
       question: "My alerts aren't triggering.",
-      answer: "Alerts run every 10 minutes via our background jobs. Ensure you've confirmed your email address, as we send notifications primarily via email."
+      answer: "Alerts are checked every 10 minutes during US market hours (9:30 a.m.–4 p.m. ET, Monday–Friday, excluding market holidays), plus once with closing prices after the bell — a target hit overnight or on a weekend is caught at the next check. Ensure you've confirmed your email address, as we send notifications primarily via email."
     }
   ];
 

@@ -57,10 +57,11 @@ export async function fetchDailyCloses(
     // Workers, so without this every fresh isolate re-downloads 2y of history
     // per symbol (the main cost of the enriched watchlist). Empty results are
     // returned as null inside the cache helper so a Yahoo/engine blip isn't cached.
-    // EOD data: fresh 6h, then served stale (up to 1 day) while revalidating.
+    // EOD data: fresh 6h, then served stale (up to 1 day) while revalidating;
+    // once fetched after the close it's kept until the next open (`marketHours`).
     const cached = await swrCached<Array<{ date: string; close: number }> | null>(
         `yh:${t}`,
-        { fresh: 21600, timeoutMs },
+        { fresh: 21600, timeoutMs, marketHours: true },
         async () => {
             // Engine seam first (its own cache + Yahoo retry); direct Yahoo only
             // if the engine returned nothing.
