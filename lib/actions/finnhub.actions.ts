@@ -6,7 +6,7 @@ import { getMarketKV } from '@/lib/market-cache';
 import { fetchDailyClosesMap } from '@/lib/actions/returns.actions';
 import { cache } from 'react';
 
-const FINNHUB_BASE_URL = 'https://finnhub.io/api/v1';
+const FINNHUB_BASE_URL = process.env.FINNHUB_BASE_URL || 'https://finnhub.io/api/v1';
 // Server-only key — these actions all run server-side, so no NEXT_PUBLIC_.
 const FINNHUB_API_KEY = process.env.FINNHUB_API_KEY ?? '';
 
